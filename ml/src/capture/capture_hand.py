@@ -13,11 +13,17 @@ os.makedirs(SAVE_DIR, exist_ok=True)
 # Function to normalize Landmarks
 ######################################################
 def normalize_hand(one_hand_landmarks):
-    wrist = one_hand_landmarks.landmark[0]
+    wrist = one_hand_landmarks.landmark[0]  # wrist MCP
+    ref = one_hand_landmarks.landmark[9]    # middle finger MCP
+    scale = np.sqrt(
+        (ref.x - wrist.x)**2 + 
+        (ref.y - wrist.y)**2 +
+        (ref.z - wrist.z)**2  
+    ) + 1e-6
     normalized = []
 
     for lm in one_hand_landmarks.landmark:
-        normalized.extend([ lm.x - wrist.x, lm.y - wrist.y, lm.z - wrist.z ])
+        normalized.extend([ (lm.x - wrist.x) / scale , (lm.y - wrist.y) / scale , (lm.z - wrist.z) / scale ])
 
     return normalized
 ######################################################
@@ -25,7 +31,7 @@ def normalize_hand(one_hand_landmarks):
 mp_draw = mp.solutions.drawing_utils    # visualization of landmarks
 
 # Hand detection system configurations (Mediapipe)
-mp_hands = mp.solutions.hands
+mp_hands = mp.solutions.hands 
 hands = mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=2,
