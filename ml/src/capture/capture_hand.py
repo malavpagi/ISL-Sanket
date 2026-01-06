@@ -72,6 +72,11 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
                 hands_data = {"Left": None, "Right": None}
 
                 for idx, hand_landmarks in enumerate(result.multi_hand_landmarks):
+                    mp_draw.draw_landmarks(
+                        frame, # we have to show image throught opencv so we use opencv's image so , we use oencv's image
+                        hand_landmarks,
+                        mp_hands.HAND_CONNECTIONS  # predefined list of landmark pair to connect points
+                    )
                     label = result.multi_handedness[idx].classification[0].label
                     hands_data[label] = normalize_hand(hand_landmarks)
 
@@ -82,13 +87,15 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
                         frame_landmarks.extend([0.0] * 63)
             else:
                 frame_landmarks.extend([0.0] * 126)
-            
+    
             sequence.append(frame_landmarks)
 
             frame = cv2.resize(frame, (960, 720))
             cv2.imshow("ISL", frame)
             cv2.waitKey(1)
-
+            
+        print(sequence)
+        
         # Saving 50 frames in .npy file
         np.save(
             f"{SAVE_DIR}/sample_{sample_count:03d}.npy",
