@@ -1,0 +1,49 @@
+# =====================
+# Python
+# =====================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# =====================
+# Virtual Environment
+# =====================
+venv/
+.env
+
+# =====================
+# ML Artifacts
+# =====================
+# *.h5
+# *.ckpt
+# *.pth
+# *.onnx
+# models/*.h5
+# models/*.pt
+
+# =====================
+# Data (NEVER COMMIT)
+# =====================
+ml/data/raw/
+ml/data/processed/
+ml/data/splits/
+
+# =====================
+# Notebooks
+# =====================
+.ipynb_checkpoints/
+
+# =====================
+# OS / Editor
+# =====================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# =====================
+# Logs
+# =====================
+*.log
