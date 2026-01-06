@@ -22,6 +22,8 @@ def normalize_hand(one_hand_landmarks):
     return normalized
 ######################################################
 
+mp_draw = mp.solutions.drawing_utils    # visualization of landmarks
+
 # Hand detection system configurations (Mediapipe)
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(
@@ -63,6 +65,7 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
             if result.multi_hand_landmarks:
                 for one_hand_landmarks in result.multi_hand_landmarks:
                     frame_landmarks.extend(normalize_hand(one_hand_landmarks))
+                    mp_draw.draw_landmarks(frame, one_hand_landmarks, mp_hands.HAND_CONNECTIONS)    # Visualize landmarks of both hands
                     
                 if len(result.multi_hand_landmarks) == 1:
                     frame_landmarks.extend([0.0] * 63)
