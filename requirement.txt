@@ -1,0 +1,23 @@
+# Core Python & Utilities
+numpy
+pandas
+tqdm
+
+# Computer Vision
+opencv-python
+mediapipe=0.10.14
+
+# Machine Learning
+scikit-learn
+tensorflow
+
+# Visualization
+matplotlib
+seaborn
+
+# Backend (Inference API)
+fastapi
+uvicorn
+
+# Frontend / Demo
+streamlit
