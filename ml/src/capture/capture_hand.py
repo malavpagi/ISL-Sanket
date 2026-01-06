@@ -52,7 +52,8 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
     ret, frame = cap.read()
     if not ret:
         break
-
+    
+    frame = cv2.flip(frame, 1)
     cv2.imshow("ISL", frame)
     key = cv2.waitKey(1)
 
@@ -93,8 +94,6 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
             frame = cv2.resize(frame, (960, 720))
             cv2.imshow("ISL", frame)
             cv2.waitKey(1)
-            
-        print(sequence)
         
         # Saving 50 frames in .npy file
         np.save(
