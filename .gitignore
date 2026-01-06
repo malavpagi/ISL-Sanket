@@ -33,7 +33,7 @@ ml/data/splits/
 # =====================
 # Notebooks
 # =====================
-.ipynb_checkpoints/
+ml/notebooks/
 
 # =====================
 # OS / Editor
