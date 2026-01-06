@@ -62,13 +62,18 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
             result = hands.process(rgb)
 
             frame_landmarks = []
-            if result.multi_hand_landmarks:
-                for one_hand_landmarks in result.multi_hand_landmarks:
-                    frame_landmarks.extend(normalize_hand(one_hand_landmarks))
-                    mp_draw.draw_landmarks(frame, one_hand_landmarks, mp_hands.HAND_CONNECTIONS)    # Visualize landmarks of both hands
-                    
-                if len(result.multi_hand_landmarks) == 1:
-                    frame_landmarks.extend([0.0] * 63)
+            if result.multi_hand_landmarks and result.multi_handedness:
+                hands_data = {"Left": None, "Right": None}
+
+                for idx, hand_landmarks in enumerate(result.multi_hand_landmarks):
+                    label = result.multi_handedness[idx].classification[0].label
+                    hands_data[label] = normalize_hand(hand_landmarks)
+
+                for side in ["Left", "Right"]:
+                    if hands_data[side]:
+                        frame_landmarks.extend(hands_data[side])
+                    else:
+                        frame_landmarks.extend([0.0] * 63)
             else:
                 frame_landmarks.extend([0.0] * 126)
             
