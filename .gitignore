@@ -33,7 +33,7 @@ ml/data/splits/
 # =====================
 # Notebooks
 # =====================
-ml/notebooks/
+*.ipynb
 
 # =====================
 # OS / Editor
