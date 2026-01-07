@@ -3,8 +3,8 @@ import mediapipe as mp
 import numpy as np
 import os
 
-SIGN_NAME = "hello"        # Current sign
-NUM_SAMPLES = 10           # Number of samples
+SIGN_NAME = "Tea"        # Current sign
+NUM_SAMPLES = 30           # Number of samples
 FRAMES_PER_SAMPLE = 50     # Number of frames per sample to track 
 
 SAVE_DIR = f"ml/data/raw/{SIGN_NAME}"      # Save path 
@@ -43,7 +43,7 @@ hands = mp_hands.Hands(
 cap = cv2.VideoCapture(0)
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 
-sample_count = 0       # Sample counter 
+sample_count = 0      # Sample counter 
 
 print("Press 's' to start recording, 'q' to quit")
 
