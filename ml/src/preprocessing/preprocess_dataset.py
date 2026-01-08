@@ -2,8 +2,8 @@ import os
 import numpy as np
 from preprocessing_functions import temporal_smooth, compute_mean_std, standardize
 
-RAW_DIR = "ml/data/raw/hello"
-OUT_DIR = "ml/data/processed/hello"
+RAW_DIR = "ml/data/raw/Bye"
+OUT_DIR = "ml/data/processed/Bye"
 
 os.makedirs(OUT_DIR, exist_ok=True)
 

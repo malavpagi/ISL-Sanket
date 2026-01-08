@@ -3,7 +3,7 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.utils import to_categorical
 
-SIGNS = ["hello", "thanks"]
+SIGNS = ["hello", "Bye"]
 DATA_ROOT = "ml/data/processed"
 
 X = []
