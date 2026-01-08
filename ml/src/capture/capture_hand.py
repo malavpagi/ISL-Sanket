@@ -3,8 +3,8 @@ import mediapipe as mp
 import numpy as np
 import os
 
-SIGN_NAME = "Tea"        # Current sign
-NUM_SAMPLES = 30           # Number of samples
+SIGN_NAME = "Bye"        # Current sign
+NUM_SAMPLES = 10           # Number of samples
 FRAMES_PER_SAMPLE = 50     # Number of frames per sample to track 
 
 SAVE_DIR = f"ml/data/raw/{SIGN_NAME}"      # Save path 
