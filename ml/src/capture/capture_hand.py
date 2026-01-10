@@ -3,8 +3,8 @@ import mediapipe as mp
 import numpy as np
 import os
 
-SIGN_NAME = "Bye"        # Current sign
-NUM_SAMPLES = 10           # Number of samples
+SIGN_NAME = "Tea"        # Current sign
+NUM_SAMPLES = 40           # Number of samples
 FRAMES_PER_SAMPLE = 50     # Number of frames per sample to track 
 
 SAVE_DIR = f"ml/data/raw/{SIGN_NAME}"      # Save path 
@@ -43,7 +43,7 @@ hands = mp_hands.Hands(
 cap = cv2.VideoCapture(0)
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 
-sample_count = 0      # Sample counter 
+sample_count = 30      # Sample counter 
 
 print("Press 's' to start recording, 'q' to quit")
 
@@ -94,15 +94,23 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
             frame = cv2.resize(frame, (960, 720))
             cv2.imshow("ISL", frame)
             cv2.waitKey(1)
-        
-        # Saving 50 frames in .npy file
-        np.save(
-            f"{SAVE_DIR}/sample_{sample_count:03d}.npy",
-            np.array(sequence)
-        )
-
-        # Incrementing sample_count
-        sample_count += 1
+            
+            
+        while(True):
+            key = cv2.waitKey(1)
+            if(key==ord('m')):
+                # Saving 50 frames in .npy file 
+                np.save(
+                    f"{SAVE_DIR}/sample_{sample_count:03d}.npy",
+                    np.array(sequence)
+                )
+                sample_count += 1
+                print("Data Stored...") 
+                break
+            elif(key==ord('r')):
+                print("Sample has been RESET.")
+                break
+            # print("loop running.")
 
     elif key == ord('q'):
         break
