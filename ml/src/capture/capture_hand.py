@@ -40,7 +40,7 @@ hands = mp_hands.Hands(
 )
 
 # OpenCV Video capture
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(1)
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 
 sample_count = 0      # Sample counter 
