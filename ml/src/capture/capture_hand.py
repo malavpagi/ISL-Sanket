@@ -2,13 +2,24 @@ import cv2
 import mediapipe as mp
 import numpy as np
 import os
+import time
 
-SIGN_NAME = "hello"        # Current sign
+SIGN_NAME = "emergency"        # Current sign
 NUM_SAMPLES = 10           # Number of samples
-FRAMES_PER_SAMPLE = 50     # Number of frames per sample to track 
+FRAMES_PER_SAMPLE = 50     # Number of frames per sample to track (50 or 100)
 
-SAVE_DIR = f"ml/data/raw/person_001/{SIGN_NAME}"      # Save path 
+
+SAVE_DIR = f"ml/data/raw/person_002(harsh)/{SIGN_NAME}"      # Save path 
 os.makedirs(SAVE_DIR, exist_ok=True)
+
+
+#Function to Downsampling
+######################################################
+def downsample(sequence):
+    idx = np.linspace(0, len(sequence) - 1, 50).astype(int)
+    return [sequence[i] for i in idx]
+######################################################
+
 
 # Function to normalize Landmarks
 ######################################################
@@ -28,6 +39,7 @@ def normalize_hand(one_hand_landmarks):
     return normalized
 ######################################################
 
+
 mp_draw = mp.solutions.drawing_utils    # visualization of landmarks
 
 # Hand detection system configurations (Mediapipe)
@@ -39,8 +51,9 @@ hands = mp_hands.Hands(
     min_tracking_confidence=0.7
 )
 
+
 # OpenCV Video capture
-cap = cv2.VideoCapture(1)
+cap = cv2.VideoCapture(0)
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 
 sample_count = 0      # Sample counter 
@@ -60,6 +73,27 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
     if key == ord('s'):
         sequence = []
         print(f"Recording sample {sample_count + 1}")
+        
+        
+        # 3 SECOND TIMER 
+        start = time.time()
+        while time.time() - start < 3:
+            ret, frame = cap.read()
+            frame = cv2.flip(frame, 1)
+
+            cv2.putText(
+                frame,
+                "START IN 3s",
+                (50, 80),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1.5,
+                (0, 0, 255),
+                3
+            )
+
+            cv2.imshow("ISL", frame)
+            cv2.waitKey(1)
+
 
         # Loop for Collecting frames for sample
         while len(sequence) < FRAMES_PER_SAMPLE:
@@ -95,6 +129,14 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
             cv2.imshow("ISL", frame)
             cv2.waitKey(1)
             
+        if len(sequence)==100:
+            print("Downsampling happenning...")
+            sequence = downsample(sequence) #Downsampling to 50
+        
+        if len(sequence)==50:
+            print("sample has 50 frames.")
+        else:
+            print("Warning :- Sample has more then 50 frames.")
             
         while(True):
             key = cv2.waitKey(1)
