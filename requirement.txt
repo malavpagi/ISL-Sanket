@@ -18,6 +18,3 @@ seaborn
 # Backend (Inference API)
 fastapi
 uvicorn
-
-# Frontend / Demo
-streamlit
