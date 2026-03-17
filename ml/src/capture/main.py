@@ -8,7 +8,6 @@ from timeSetter import timeSetter
 from landmark_extractor import extract_raw_landmarks
 from landmarks_visualization import landmarks_visualization
 
-
 # ---------------- CONFIG ----------------
 SIGN_NAME = input("Enter the current sign name: ").lower()
 NUM_SAMPLES = 10
@@ -32,7 +31,8 @@ holistic = mp_holistic.Holistic(static_image_mode=False,min_detection_confidence
 
 
 # ---------------- OPENCV SETUP ----------------
-cap = cv2.VideoCapture(0)
+# cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture("http://10.119.172.60:4747/video")
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 sample_count = 0    #<<<<<<<<<<<<<<<<<<<<<<<<<<< here change the sample number
 print("Press 's' to start recording, 'q' to quit")
