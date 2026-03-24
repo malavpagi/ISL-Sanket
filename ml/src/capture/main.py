@@ -13,7 +13,7 @@ SIGN_NAME = input("Enter the current sign name: ").lower()
 NUM_SAMPLES = 10
 FRAMES_PER_SAMPLE = 50  #<<             do all the changes here.
 TARGET_FRAME_LEN = 50   #<<             It will never change.
-SAVE_DIR = f"ml/data/raw/person_003(<PERSON_NAME>)/{SIGN_NAME}"
+SAVE_DIR = f"C:/Users/malav/My_Storage/Projects/ISL/ml/data/raw/person_000(malav)/{SIGN_NAME}"
 os.makedirs(SAVE_DIR, exist_ok=True)
 
 
@@ -32,7 +32,7 @@ holistic = mp_holistic.Holistic(static_image_mode=False,min_detection_confidence
 
 # ---------------- OPENCV SETUP ----------------
 # cap = cv2.VideoCapture(0)
-cap = cv2.VideoCapture("http://10.119.172.60:4747/video")
+cap = cv2.VideoCapture("http://192.168.1.7:4747/video")
 cv2.namedWindow("ISL", cv2.WINDOW_NORMAL)
 sample_count = 0    #<<<<<<<<<<<<<<<<<<<<<<<<<<< here change the sample number
 print("Press 's' to start recording, 'q' to quit")
@@ -52,7 +52,7 @@ while cap.isOpened() and sample_count < NUM_SAMPLES:
         print(f"Recording sample {sample_count + 1}")
 
         # --- IMPROVED 3 SECOND TIMER ---
-        timeSetter(cap, cv2, 0)             #<< time Setter function
+        timeSetter(cap, cv2, 3)             #<< time Setter function
 
         # Loop for Collecting frames for sample
         while len(sequence) < FRAMES_PER_SAMPLE:
