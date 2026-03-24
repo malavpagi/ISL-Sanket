@@ -20,5 +20,6 @@ fastapi
 uvicorn
 websockets
 motor
-passlib[bcrypt]
+passlib[bcrypt]==4.0.1
 pyjwt
+dotenv
