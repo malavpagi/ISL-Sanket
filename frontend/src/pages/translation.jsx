@@ -79,7 +79,7 @@ export default function Translation() {
   useEffect(() => {
     let interval;
     if (isTranslating && isCameraOn) {
-      interval = setInterval(sendFrame, 40);
+      interval = setInterval(sendFrame, 33);
     }
     return () => clearInterval(interval);
   }, [isTranslating, isCameraOn]);

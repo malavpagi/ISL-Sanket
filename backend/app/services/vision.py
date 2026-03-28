@@ -2,53 +2,38 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
-mp_hands = mp.solutions.hands
-hands = mp_hands.Hands(
-    static_image_mode=False,
-    max_num_hands=2,
+mp_holistic = mp.solutions.holistic
+holistic = mp_holistic.Holistic(
     min_detection_confidence=0.7,
     min_tracking_confidence=0.7
 )
 
-def extract_and_normalize(results):
-    lh = np.zeros(63) 
-    rh = np.zeros(63)
+def extract(results):
+    # Pose landmarks: Nose, L_Shoulder, R_Shoulder, L_Elbow, R_Elbow
+    pose = np.zeros((5, 3))
+    if results.pose_landmarks:
+        pose_indices = [0, 11, 12, 13, 14]
+        for i, idx in enumerate(pose_indices):
+            lm = results.pose_landmarks.landmark[idx]
+            pose[i] = [lm.x, lm.y, lm.z]
 
-    if results.multi_hand_landmarks:
-        for i, hand_lms in enumerate(results.multi_hand_landmarks):
-            label = results.multi_handedness[i].classification[0].label
-            
-            # Extract raw coordinates
-            coords = np.array([[lm.x, lm.y, lm.z] for lm in hand_lms.landmark]).flatten()
-            
-            # --- NEW NORMALIZATION LOGIC ---
-            wrist_x = coords[0]
-            wrist_y = coords[1]
-            wrist_z = coords[2]
-            
-            # Calculate hand size (Wrist to Middle finger MCP)
-            # landmarks 0 and 9 (indices 0,1,2 and 27,28,29)
-            hand_size = np.linalg.norm(coords[0:3] - coords[27:30]) + 1e-6
-            
-            coords_norm = np.copy(coords)
-            for j in range(0, 63, 3):
-                # X: Wrist-relative + Scale
-                coords_norm[j] = (coords[j] - wrist_x) / hand_size
-                
-                # Y: Wrist-relative + Scale + ADD WRIST_Y (To preserve height)
-                coords_norm[j+1] = ((coords[j+1] - wrist_y) / hand_size) + wrist_y
-                
-                # Z: Wrist-relative + Scale
-                coords_norm[j+2] = (coords[j+2] - wrist_z) / hand_size
-            
-            if label == 'Left':
-                lh = coords_norm
-            else:
-                rh = coords_norm
+    # Left hand
+    lh = np.zeros((21, 3))
+    if results.left_hand_landmarks:
+        for i, lm in enumerate(results.left_hand_landmarks.landmark):
+            lh[i] = [lm.x, lm.y, lm.z]
 
-    return np.concatenate([lh, rh])
+    # Right hand
+    rh = np.zeros((21, 3))
+    if results.right_hand_landmarks:
+        for i, lm in enumerate(results.right_hand_landmarks.landmark):
+            rh[i] = [lm.x, lm.y, lm.z]
+
+    # Stack into (47, 3)
+    return np.vstack([pose, lh, rh])
 
 def process_frame(frame):
     img_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = hands.process(img_rgb)
-    return extract_and_normalize(results)
+    results = holistic.process(img_rgb)
+    results = extract(results)
+    return results

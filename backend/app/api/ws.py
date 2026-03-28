@@ -6,13 +6,16 @@ import cv2
 import asyncio
 
 from services.vision import process_frame
+from services.preprocess import preprocess_frames
 from services.predictor import predict
 from core.config import *
 
 router = APIRouter()
 
-sign_names = ['bye', 'hello', 'no', 'okay', 'rest', 'sit', 'sorry',
-              'stand', 'thank_you', 'understand', 'walk', 'yes'] 
+sign_names = ['blood', 'bye', 'call', 'cold', 'come', 'cough', 'fever', 'go', 'headache',
+ 'hello', 'help', 'here', 'i', 'medicine', 'mouth', 'no', 'okay', 'pain', 'repeat',
+ 'rest', 'sit', 'sorry', 'stand', 'thank_you', 'today', 'tomorrow', 'understand',
+ 'wait', 'walk', 'yes']
 
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -36,21 +39,25 @@ async def websocket_endpoint(websocket: WebSocket):
             # 2. Decode & Process
             img_bytes = base64.b64decode(data)
             np_arr = np.frombuffer(img_bytes, np.uint8)
-            frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-            if frame is None: continue
+            frame_bgr = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+            if frame_bgr is None: continue
             
-            frame = cv2.flip(frame, 1)
-            landmarks = process_frame(frame) 
+            # FIX 2: Convert to RGB for MediaPipe (Unless vision.py already does this)
+            frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+            frame_rgb = cv2.flip(frame_rgb, 1)
+            
+            # Pass RGB frame to Mediapipe
+            landmarks = process_frame(frame_rgb) 
 
             # 3. SMART RESET: If no hands, wipe everything
-            if landmarks is None or np.all(landmarks == 0):
+            # FIX 1: Check ONLY the hand landmarks (Index 15 to 140)
+            if landmarks is None or np.all(landmarks[5:] == 0):
                 sequence_buffer.clear() # Wipe the 50 frames
                 pred_smoothing.clear()  # Wipe the average
                 await websocket.send_json({"status": "no_hands"})
                 continue
                 
             sequence_buffer.append(landmarks)
-
             # 4. PREDICTION
             if len(sequence_buffer) < SEQUENCE_LENGTH:
                 # Tell the user how close we are to 50
@@ -59,12 +66,16 @@ async def websocket_endpoint(websocket: WebSocket):
 
             # Predict using the sliding window (last 50 frames)
             sequence = np.array(sequence_buffer)
+            print(sequence.shape)
+            sequence = preprocess_frames(sequence)
             prediction = predict(sequence)
             pred_smoothing.append(prediction)
 
             smoothed = np.mean(pred_smoothing, axis=0)
             class_idx = int(np.argmax(smoothed))
             confidence = float(smoothed[class_idx])
+            # print("class_idx:", class_idx)
+            # print("len(sign_names):", len(sign_names))
 
             # 5. Partial Flush
             if confidence > THRESHOLD:
@@ -73,13 +84,10 @@ async def websocket_endpoint(websocket: WebSocket):
                     "sign": sign_names[class_idx],
                     "confidence": confidence
                 })
-                
-                # Change depending on model avg accuracy
-                if confidence > 0.90:
-                    for _ in range(10): 
-                        if sequence_buffer: sequence_buffer.popleft()
+                                
             else:
                 await websocket.send_json({"status": "listening"})
+            sequence_buffer.popleft()
 
     except WebSocketDisconnect:
         print("Disconnected")
