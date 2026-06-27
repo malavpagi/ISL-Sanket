@@ -17,10 +17,13 @@ sign_names = ['blood', 'bye', 'call', 'cold', 'come', 'cough', 'fever', 'go', 'h
  'rest', 'sit', 'sorry', 'stand', 'thank_you', 'today', 'tomorrow', 'understand',
  'wait', 'walk', 'yes']
 
+
+
 @router.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-
+    MAX_MISSES = 10
+    no_hand_counter = 0 
     # SEQUENCE_LENGTH is 50
     sequence_buffer = deque(maxlen=SEQUENCE_LENGTH)
     # Reduce smoothing window to make it better
@@ -52,11 +55,15 @@ async def websocket_endpoint(websocket: WebSocket):
             # 3. SMART RESET: If no hands, wipe everything
             # FIX 1: Check ONLY the hand landmarks (Index 15 to 140)
             if landmarks is None or np.all(landmarks[5:] == 0):
-                sequence_buffer.clear() # Wipe the 50 frames
-                pred_smoothing.clear()  # Wipe the average
-                await websocket.send_json({"status": "no_hands"})
+                no_hand_counter += 1
+
+                if no_hand_counter > MAX_MISSES:
+                    sequence_buffer.clear() # Wipe the 50 frames
+                    pred_smoothing.clear()  # Wipe the average
+                    await websocket.send_json({"status": "no_hands"})
+                    no_hand_counter = 0
                 continue
-                
+            no_hand_counter = 0    
             sequence_buffer.append(landmarks)
             # 4. PREDICTION
             if len(sequence_buffer) < SEQUENCE_LENGTH:
@@ -66,7 +73,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             # Predict using the sliding window (last 50 frames)
             sequence = np.array(sequence_buffer)
-            print(sequence.shape)
+            # print(sequence.shape)
             sequence = preprocess_frames(sequence)
             prediction = predict(sequence)
             pred_smoothing.append(prediction)

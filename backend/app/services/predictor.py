@@ -15,7 +15,15 @@ model.add(Dropout(0.5))
 model.add(Dense(64, activation='relu'))
 model.add(Dense(30, activation='softmax'))
 
-model.load_weights("C:/Users/malav/My_Storage/Projects/ISL/backend/app/models/model_z4.weights.h5")
+# model.add(LSTM(96, return_sequences=True, input_shape=(50, 225)))
+# model.add(Dropout(0.2))
+# model.add(LSTM(64))
+# model.add(Dropout(0.3))
+# model.add(Dense(32, activation='relu'))
+# model.add(Dropout(0.2))
+# model.add(Dense(30, activation='softmax'))
+
+model.load_weights("P:/SEM_Projects/ISL-Sanket/ml/models/model_z4.weights.h5")
 
 model.compile(
     optimizer='adam',

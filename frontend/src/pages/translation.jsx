@@ -12,11 +12,11 @@ export default function Translation() {
   const canvasRef = useRef(null);
   const socketRef = useRef(null);
 
-  const[isCameraOn,    setIsCameraOn]    = useState(false);
+  const[isCameraOn, setIsCameraOn] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
-  const [prediction,    setPrediction]    = useState("—");
-  const[confidence,    setConfidence]    = useState(null);   // null = hidden
-  const[stream,        setStream]        = useState(null);
+  const [prediction, setPrediction] = useState("—");
+  const[confidence, setConfidence] = useState(null);   // null = hidden
+  const[stream, setStream] = useState(null);
 
   /* 1 — WebSocket setup ─────────────────────────────────────────────────── */
   useEffect(() => {
@@ -96,8 +96,8 @@ export default function Translation() {
   };
 
   /* ── Derived UI state ────────────────────────────────────────────────────*/
-  const status       = getStatusConfig(isCameraOn, isTranslating);
-  const cardGlow     = getCardGlow(isCameraOn, isTranslating);
+  const status = getStatusConfig(isCameraOn, isTranslating);
+  const cardGlow = getCardGlow(isCameraOn, isTranslating);
   const confidencePct = confidence ? parseFloat(confidence) : 0;
   const showPrediction = isTranslating
     ? prediction
@@ -137,6 +137,7 @@ export default function Translation() {
             playsInline
             muted
             className={`video-el${!isCameraOn ? " hidden" : ""}`}
+            style={{ transform: "scaleX(-1)" }}  // 👈 Flip horizontally
           />
 
           {/* Scanline effect when translating */}

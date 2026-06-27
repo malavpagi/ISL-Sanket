@@ -4,8 +4,10 @@ from contextlib import asynccontextmanager
 
 # Import routers and database manager
 from api.ws import router as ws_router
+
 from api.auth import router as auth_router
-from db.mongodb import connect_to_mongo, close_mongo_connection
+
+from db.mongodb import connect_to_mongo, close_mongo_connection\
 
 # Define lifespan events (startup and shutdown)
 @asynccontextmanager
